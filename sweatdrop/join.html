@@ -6,7 +6,8 @@
     https://sya-apps.github.io/sweatdrop/join.html?code=XXXXXX          📱 안드로이드 앱으로
     https://sya-apps.github.io/sweatdrop/join.html?code=XXXXXX&to=web   🌐 웹으로
 
-  안드로이드 → intent:// 로 앱을 연다(없으면 웹 — 아직 스토어 전). 아이폰·PC·to=web → 웹 ./?join=XXXXXX
+  안드로이드 → intent:// 로 앱을 연다(없으면 웹). 아이폰 → sweatdrop://join 으로 앱을 열고, 1.5초 뒤에도 그대로면
+  App Store 받기 · 웹으로 단추를 보여 준다(2026-11-26 아이폰 앱 공개). PC·to=web → 웹 ./?join=XXXXXX
   🚨 웹 앱으로는 ?code= 가 아니라 ?join= 으로 넘긴다 — supabase_flutter 가 웹 주소의 ?code= 를 로그인 되돌아오기(PKCE)로
      읽어 교환하려 든다(학원비서 실측 9/14, 템플릿 정정). join.html?code=… 자체는 정적 페이지라 괜찮다.
   📌 이 파일은 웹 **소스**(web/)에 있어 `flutter build web` 이 산출물에 싣는다 — 배포본만 고치면 다음 빌드에 덮인다.
@@ -20,7 +21,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="땀방울">
   <meta property="og:title" content="땀방울 공유방 초대">
-  <meta property="og:description" content="누르면 바로 들어와요 · 안드로이드는 앱으로, 아이폰·PC는 웹으로">
+  <meta property="og:description" content="누르면 바로 들어와요 · 앱이 있으면 앱으로, 없으면 웹으로">
   <meta property="og:image" content="https://sya-apps.github.io/sweatdrop/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -65,7 +66,8 @@
     var APP = {
       scheme: 'sweatdrop',              // 안드로이드 manifest 의 <data android:scheme=…> 와 같게
       pkg: 'com.sya.sweatdrop',         // 안드로이드 패키지(applicationId)
-      store: ''                         // 플레이스토어 주소 — 출시 전이라 '' (앱이 없으면 웹으로 간다)
+      store: '',                        // 플레이스토어 주소 — '' 면 앱이 없을 때 웹으로 간다
+      ios: 'https://apps.apple.com/kr/app/id6823488490'  // App Store 주소 — lib/core/app_info.dart appStoreUrl 과 같게
     };
 
     var q = new URLSearchParams(location.search);
@@ -82,7 +84,27 @@
     $('toWeb').href = web;
     if (APP.store) $('getApp').href = APP.store;
 
-    var android = /Android/i.test(navigator.userAgent);
+    var ua = navigator.userAgent;
+    var android = /Android/i.test(ua);
+    var iphone = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+
+    if (q.get('to') !== 'web' && iphone) {
+      // 아이폰 — 앱이 있으면 앱이 열린다(Info.plist CFBundleURLSchemes 의 sweatdrop).
+      // 앱이 없으면 사파리가 «열 수 없음» 을 띄우고 이 화면에 남는다 → 고르게 한다.
+      location.href = APP.scheme + '://join?code=' + encodeURIComponent(code);
+      setTimeout(function () {
+        if (document.visibilityState !== 'visible') return;
+        $('title').textContent = '앱이 열리지 않았어요';
+        $('msg').textContent = '앱을 받은 뒤 받은 링크를 한 번 더 눌러 주세요. 웹으로 바로 들어가도 돼요.';
+        $('code').hidden = false;
+        $('getApp').textContent = '아이폰 앱 받기 (App Store)';
+        $('getApp').href = APP.ios;
+        $('getApp').hidden = false;
+        $('toWeb').hidden = false;
+      }, 1500);
+      return;
+    }
+
     if (q.get('to') === 'web' || !android) {
       $('msg').textContent = '웹으로 여는 중이에요…';
       location.replace(web);

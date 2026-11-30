@@ -2,7 +2,7 @@
 <!--
   땀방울 받기 페이지 - 「친구에게 추천하기」 글에 들어가는 링크 하나.
     https://sya-apps.github.io/sweatdrop/get.html
-  안드로이드: 1.5초 뒤 Google Play 로 자동 이동(+ 단추 둘)  /  아이폰·아이패드: 자동 이동 없음, 안내 그림을 읽을 시간
+  안드로이드: 1.5초 뒤 Google Play 로 자동 이동(+ 단추 둘)  /  아이폰·아이패드: 1.5초 뒤 App Store 로 자동 이동(+ 단추 둘, 2026-11-26 공개)
   PC: 1.5초 뒤 웹으로  /  주소 뒤 ?stay 를 붙이면 자동 이동을 끈다(시험용)
   카톡 미리보기는 아래 og 태그를 쓴다(Play 주소는 카톡이 미리보기를 못 만들어서 이 페이지가 대신한다).
   본보기: 학원시간표 web/get.html (2026-10-09 ADMIN 지시) - 디자인은 땀방울 것(연보라 바탕 · 흰 카드 · 코랄 · 고운돋움).
@@ -78,15 +78,16 @@
   var threads = /[?&]from=threads(&|$)/.test(location.search);
   if (threads) play += '&referrer=utm_source%3Dthreads';
   var web = 'https://sya-apps.github.io/sweatdrop/';
+  var appStore = 'https://apps.apple.com/kr/app/id6823488490';
   var go = document.getElementById('go'), alt = document.getElementById('alt'), msg = document.getElementById('msg');
   if (android) {
     msg.textContent = '안드로이드예요. Google Play로 가서 앱을 받아요.';
     go.textContent = 'Google Play에서 앱 받기'; go.href = play;
     if (!stay) setTimeout(function () { location.href = play; }, 1500);
   } else if (iphone) {
-    /* 아이폰은 자동으로 넘기지 않고 App Store 단추만 둔다(IOS_STORE) */
-    msg.textContent = '아이폰이에요. App Store에서 앱을 받아요.';
-    go.textContent = 'App Store에서 앱 받기'; go.href = 'https://apps.apple.com/kr/app/id6823488490' + (threads ? '?ct=threads' : '');
+    msg.textContent = '아이폰이에요. App Store로 가서 앱을 받아요.';
+    go.textContent = 'App Store에서 앱 받기'; go.href = appStore;
+    if (!stay) setTimeout(function () { location.href = appStore; }, 1500);
   } else {
     msg.textContent = '컴퓨터예요. 웹으로 열어요.';
     go.textContent = '웹으로 열기'; go.href = web;
