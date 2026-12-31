@@ -3,8 +3,8 @@
   내맘다이어리 받기 페이지 - 「친구에게 추천하기」 글에 들어가는 링크 하나.
     https://sya-apps.github.io/planner/get.html
   본보기 = 학원시간표 get.html. 디자인은 이 앱 것(크림 바탕 · 잉크 남색 · 연필 노랑 · 고운돋움).
-  2026-11-27 현재: 안드로이드는 Google Play 로 1.5초 뒤 자동 이동(보조 웹 단추 없음). 아이폰은 아직 출시 전이라 준비 중 안내만.
-  PC 는 웹으로 보내지 않고 안드로이드 앱 안내(Google Play 단추). 주소 뒤 ?stay 면 자동 이동 안 함.
+  2026-12-31 현재: 안드로이드는 Google Play 로 1.5초 뒤 자동 이동(보조 웹 단추 없음). 아이폰은 App Store 단추(자동 이동 없음).
+  PC 는 웹으로 보내지 않고 휴대폰 앱 안내(Google Play 단추). 주소 뒤 ?stay 면 자동 이동 안 함.
   주소 뒤 ?from=threads 면 Play 주소에 referrer=utm_source%3Dthreads 를 붙여 쓰레드 유입을 센다.
   카톡 미리보기는 아래 og 태그를 쓴다.
   사용자에게 보이는 글에는 「」만 쓰고 큰따옴표 꺾쇠 · 가운뎃점 · 긴 줄표는 쓰지 않는다.
@@ -87,11 +87,11 @@
     go.textContent = 'Google Play'; go.href = play;
     if (!stay) setTimeout(function () { location.href = play; }, 1500);
   } else if (iphone) {
-    /* 아이폰은 자동으로 넘기지 않는다. 앱스토어에 공개되면 이 줄의 주소만 넣는다 */
-    msg.textContent = '아이폰 앱스토어 출시를 준비하고 있어요.';
-    go.textContent = 'App Store 준비 중'; go.removeAttribute('href'); go.style.pointerEvents = 'none'; go.style.opacity = '.6';
+    /* 아이폰은 자동으로 넘기지 않는다. 2026-12-28 앱스토어 공개 확인(ios_release_switch.py) */
+    msg.textContent = '아이폰이에요. App Store에서 앱을 받아요.';
+    go.textContent = 'App Store에서 앱 받기'; go.href = 'https://apps.apple.com/kr/app/id6823667718';
   } else {
-    msg.textContent = '내맘다이어리는 안드로이드 앱이에요. 안드로이드 폰에서 이 주소를 열어 주세요.';
+    msg.textContent = '내맘다이어리는 휴대폰 앱이에요. 안드로이드 폰이나 아이폰에서 이 주소를 열어 주세요.';
     go.textContent = 'Google Play에서 보기'; go.href = play;
   }
 </script>
